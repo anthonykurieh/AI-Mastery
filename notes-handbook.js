@@ -96,6 +96,18 @@ Most failed projects solved the wrong problem well. Turn a vague brief into one 
 - **Benchmarking** · **cost baseline** · **zero-based budgeting** · procurement levers
 - **Spans and layers** (reports per manager, levels to the front line) · **RACI** (Responsible, Accountable (one person), Consulted, Informed)
 ✎ {"t":"flow","items":["Intake|2 hours","Validation|4 hours","Underwriting|2 DAYS","Decision|1 hour"],"hl":2,"cap":"Speeding up intake changes nothing while underwriting is the bottleneck."}
+## 5. Valuation: WACC and DCF
+- **Present value** = cash flow ÷ (1 + r)ᵗ ($100 in 3 years at 10% ≈ $75 today)
+- **Unlevered FCF** = EBIT × (1 − tax) + D&A − capex − increase in working capital: cash for all investors, forecast 5 to 10 years
+- **WACC** = E/V × cost of equity + D/V × cost of debt × (1 − tax), using market values
+- **CAPM**: cost of equity = risk-free + beta × equity risk premium (4% + 1.2 × 5% = 10%)
+- **Terminal value**: Gordon growth = next year's FCF ÷ (WACC − g), with g of 2 to 3% and below long-run economic growth; or an **exit multiple** on final-year EBITDA. Cross-check one against the other; it is often 60 to 80% of the value
+- **Bridge**: equity value = EV − debt + cash − preferred − minority interest; ÷ diluted shares for value per share
+- Always show a **WACC × terminal growth** grid; at $100M FCF, 9% and 2.5% give about $1.54B, and 8% gives $1.82B
+- Mistakes: WACC with equity cash flows, g ≥ WACC, undiscounted terminal value, book-value weights, hockey-stick forecasts
+- Uses: **M&A** (standalone value + PV of synergies − integration costs vs price), **investment cases** (NPV at a risk-appropriate rate), **football field** beside trading comps and precedent deals
+✎ {"t":"sum","lines":["WACC = 0.7 × 10% + 0.3 × 6% × (1 − 0.25)","= 7.0% + 1.35%","≈ 8.4%"],"cap":"Debt is cheaper after tax, which pulls WACC below the cost of equity."}
+✎ {"t":"waterfall","items":[["Enterprise value",900],["Debt",-300],["Cash",100],["Equity value",700,"total"]],"cap":"From enterprise value to equity value ($M)."}
 > "Break-even is fixed costs divided by contribution per unit, and I'd always show which assumption the answer is most sensitive to."
 `],
 ["m4", "Storylining & Communication", `

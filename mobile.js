@@ -1,5 +1,5 @@
 /* ============ MOBILE LAYER ============
-   Shared by index.html, agentic-patterns.html and handbook.html.
+   Shared by index.html, agentic-patterns.html, handbook.html and ml-foundations.html.
    Phone-only additions (nothing changes on desktop):
    - bottom tab bar (Home, Case Lab, Frameworks, Cards, Menu)
    - sticky mini audio player when the lesson player scrolls out of view

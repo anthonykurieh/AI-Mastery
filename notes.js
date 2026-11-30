@@ -1,5 +1,5 @@
 /* ============ STUDY NOTES ============
-   Shared by all three courses. One study page per module (data in notes-*.js).
+   Shared by all four courses. One study page per module (data in notes-*.js).
    Line format: "## " heading · "- " bullet · "1. " numbered · "! " warning · "> " say-it line ·
    "✎ {json}" diagram · plain text = paragraph · **bold**
    Routes: #notes (list) · #notes/<id> (page) · #notes/print/<id|all> (clean print layout used to build the PDFs).

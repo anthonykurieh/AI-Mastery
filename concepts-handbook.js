@@ -63,6 +63,11 @@ window.CONCEPT_DECKS = [
  ["Zero-based budgeting", "Rebuilding each budget from what is actually needed rather than last year plus inflation."],
  ["Spans and layers", "Direct reports per manager and levels between CEO and front line. Narrow spans and many layers slow decisions and add cost."],
  ["RACI", "For each activity: who is Responsible, Accountable (one person only), Consulted and Informed."],
+ ["Unlevered free cash flow", "Cash available to all investors before financing: EBIT × (1 − tax) + D&A − capex − increase in working capital."],
+ ["WACC", "Weighted average cost of capital: E/V × cost of equity + D/V × cost of debt × (1 − tax). The discount rate for firm-level free cash flow."],
+ ["CAPM", "Cost of equity = risk-free rate + beta × equity risk premium. E.g. 4% + 1.2 × 5% = 10%."],
+ ["Terminal value", "Value beyond the forecast: Gordon growth, FCF next year ÷ (WACC − g), or an exit multiple on final-year EBITDA. Often 60 to 80% of a DCF."],
+ ["EV to equity bridge", "Equity value = enterprise value − debt + cash − preferred stock − minority interest. Divide by diluted shares for value per share."],
 ]],
 ["m4", "Storylining & Communication", [
  ["SCR", "Situation, Complication, Resolution: the standard consulting story. Keep the first two short so the resolution feels necessary."],

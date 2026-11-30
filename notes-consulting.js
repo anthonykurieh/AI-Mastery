@@ -333,7 +333,27 @@ Real danger concentrates where a system combines all three: **private data** + *
 - Every check adds latency and cost, so **tier them**: cheap rules first, model checks only when needed
 ! Over-strict guardrails make a useless product. Pair every block with a way forward: offer a callback, escalate to a human, point to the right page.
 ✎ {"t":"flow","items":["User input","INPUT guard|PII, moderation","Model","OUTPUT guard|grounded, safe","ACTION guard|allow-list, approval","Tool / user"],"hl":1,"cap":"Three checkpoints, each with a graceful fallback rather than a dead end."}
-> "The defence is architectural: least privilege, human approval for risky actions, and never combining private data, untrusted input and an outbound channel. Guardrails sit at input, output and action, each with a way forward."
+## 6. Classic web attacks every AI app inherits
+An LLM product is still a web app, and **model output is untrusted input** to whatever reads it next. Attacks land where untrusted data meets an interpreter: a SQL engine, a browser, a shell, a URL fetcher.
+- **Injection (SQL, command)**: a text-to-SQL or shell tool writes a destructive query → parameterised queries, read-only roles, allow-listed templates, sandboxes
+- **XSS**: the chat UI renders model-written HTML, or an image link leaks data in its URL → encode output, safe markdown, Content Security Policy, block external images
+- **Broken authentication and sessions**: API keys in front-end code, public chat links, one shared service account → keys server-side, MFA, short-lived tokens
+- **Broken access control (IDOR)**: a tool trusts the id the model passes; retrieval ignores permissions → authorise every tool call with the end user's identity
+- **SSRF**: a fetch-this-URL tool reaches internal systems or cloud metadata → domain allow-list, block private ranges, credential-free egress proxy
+- **Confused deputy**: the attacker borrows the agent's powers through injected text → tools run with the user's permissions, never a superuser
+- Also inherited: verbose errors and secrets in system prompts, business-logic abuse (refunds, discounts), **denial of wallet** (no rate limits), risky file uploads
+✎ {"t":"table","rows":[["Attack","AI-app version","Control in code"],["SQL injection","text-to-SQL tool","read-only role, parameters"],["XSS","rendered model output","encode, CSP"],["IDOR","tool trusts model's id","authorise per user"],["SSRF","fetch-URL tool","egress allow-list"]],"cap":"The model is a new path into the same old sinks."}
+! 'The system prompt forbids DELETE' is not a control. A read-only database role is.
+## 7. Social engineering and the human attack surface
+- How a con is built: **research** (org charts, jargon, supplier names) → **pretext** (IT, auditor, supplier, executive) → **rapport** (insider words, favours, reverse social engineering) → **the ask** (reset, MFA code, bank change) → **exit**
+- Levers: **authority**, **urgency**, **helpfulness**, **familiarity**, **fear**
+- Channels: phishing, **spear phishing**, whaling, smishing, **vishing**, **business email compromise**, **MFA fatigue**, tailgating
+- What AI changes: fluent personalised lures at scale; **voice cloning**; **deepfake video** (a 2024 Hong Kong case cost a multinational about US$25M); **agents as targets** (helpful, unsuspicious, act on what they read); fake 'AI assistant' prompts
+- Defences: **out-of-band verification** (call back on a directory number), **two-person approval** on payments and new payees, least privilege and separation of duties, **phishing-resistant MFA** (passkeys, FIDO2), simulation training that rehearses the procedure, blameless fast reporting
+- Agents follow the same rules: never act on instructions inside content, approval on consequential actions, no secrets in reach
+✎ {"t":"flow","items":["Research","Pretext","Rapport","The ask|reset, code, payment","Exit"],"hl":3,"cap":"Break the chain at the ask: verify through a channel the requester did not choose."}
+! Don't train people to spot deepfakes by eye. Train a procedure that works even when the fake is perfect.
+> "The defence is architectural: least privilege, human approval for risky actions, and never combining private data, untrusted input and an outbound channel. Guardrails sit at input, output and action, each with a way forward. And it's still a web app run by people, so I check access control on every tool call and verify money requests through a channel the requester didn't choose."
 `],
 ["m9", "Deployment & Production Engineering", `
 ## 1. The POC-to-production gap
@@ -540,6 +560,50 @@ In the Gulf, 'does it work in Arabic?' is often the deciding question.
 - Metrics: **word error rate per dialect**, p95 response latency, task completion, transfer-to-human rate
 ✎ {"t":"flow","items":["VAD|speaking?","ASR|speech → text","LLM|decide","TTS|text → speech"],"over":"latency budget ≈ 1 second, every stage streaming","cap":"A voice agent is a latency budget, plus barge-in so callers can interrupt."}
 > "For Arabic I'd budget a token multiplier, use a multilingual embedding model with normalisation, and evaluate per dialect. A voice agent is a latency budget: VAD, streaming ASR, LLM and streaming TTS over WebSockets, with barge-in."
+`],
+["m15", "AI Engineering: Building on Foundation Models", `
+## 1. AI engineering versus classic ML engineering
+- The model arrives **pre-trained**; the work shifts from training to **adaptation** (prompts, context, fine-tuning), **evaluation** of open-ended output, and **systems** around the call
+- Classic ML: data → model → product. AI engineering: **product demo first**, then data, then model, which makes evals and feedback the bottleneck
+- Three layers: **application development** (prompts, context, evals, UI, feedback) · **model development** (fine-tuning, dataset engineering, inference optimisation) · **infrastructure** (serving, compute, monitoring)
+✎ {"t":"compare","cols":[{"title":"Classic ML","items":["train your own model","closed outputs: class, score","accuracy on held-out labels","data → model → product"]},{"title":"AI engineering","items":["adapt a pre-trained model","open-ended text and code","judges, comparisons, humans","demo → data → model"]}],"cap":"Less modelling, more adaptation and evaluation."}
+## 2. The architecture ladder
+1. **Single call** with an eval set
+2. **Context construction**: retrieval, tools, user data (the new feature engineering)
+3. **Guardrails**: input (PII, injection, scope) and output (format, groundedness, safety), each with a fallback
+4. **Router** (intent → cheapest suitable model, refusal or human) and **gateway** (one doorway: keys, rate limits, cost, logs, failover)
+5. **Caches**: prompt, exact and semantic
+6. **Agent patterns** with write actions: most capable, riskiest, last
+- Across every step: **observability** (prompt, context, output, cost, TTFT, format-failure rate) and plain **orchestration**
+✎ {"t":"ladder","items":["Single call","Context","Guardrails","Router + gateway","Caches","Agents"],"hl":0,"note":"Add a component only when you can name the metric it moves.","cap":"From one call to a platform."}
+## 3. Evaluating open-ended output
+- Cheapest first: **exact evaluation** (tests pass, SQL returns right rows, JSON validates, similarity to a reference) → **AI judge** → **humans** (a small daily review as north star)
+- A judge is **model + prompt**: pin and log its version; scores from different judges are not comparable; re-score the baseline after any judge change
+- Judge hygiene: small scales (pass/fail, 1-3), rubric with examples, reasoning before score, calibrate on ~100 human labels, score a sample in production
+- **Comparative evaluation**: pairwise preferences → rankings (Elo, Bradley-Terry). Pairs grow quadratically; transitivity may fail; crowds favour long confident answers; a win rate is not a launch bar
+- Pipeline: evaluate each component, per turn and per task → guideline tied to a business metric → method per criterion (cheap on all, expensive on a sample) → real data, **sliced** (watch Simpson's paradox) → check the eval itself
+✎ {"t":"sum","lines":["n ≈ z² × p(1 − p) ÷ e²","= 1.96² × 0.8 × 0.2 ÷ 0.03²","≈ 683 examples for ±3 points"],"cap":"Halving the margin needs four times the examples. At n = 100 the margin is about ±8 points."}
+## 4. Dataset engineering
+- Start from the **behaviours** you want, then design examples that show them. Instruction pairs for SFT, preference pairs for preference tuning, labelled cases for evals
+- **Quality** (relevant, aligned, consistent, formatted, unique, compliant) · **coverage** (topics, lengths, languages, edge cases) · **quantity** (check the learning curve at 25/50/100%)
+- Sources: your production data first, then licensed and public sets, then annotation. The **guideline** is the hard part and doubles as the eval rubric
+- **Synthetic data**: templates, augmentation, model-generated examples, reverse instruction. Always verify; check provider terms
+- **Distillation**: a large teacher's outputs train a small student for a narrow task
+- Processing: read a sample → dedupe → clean PII and markup → filter → chat template → hold out an eval split
+! A small, clean, on-task set beats a large noisy one.
+## 5. User feedback and the data flywheel
+- **Explicit**: thumbs, ratings, comparisons. Clear but rare and skewed to extremes
+- **Implicit**: stopping early, regenerating, rephrasing, copying, and **edits** (a ready-made preference pair)
+- **Conversational**: 'that's wrong', 'too long' are labels inside the chat
+- Biases: leniency, position, length, randomness; **degenerate feedback loops** because you only see reactions to what you showed
+✎ {"t":"cycle","items":["Usage","Feedback|edits, complaints","Curated data","Better prompts & models"],"center":"Data flywheel","cap":"Every edit and complaint flows into the eval set and the training data."}
+## 6. Inference optimisation
+- **TTFT** (prefill, grows with prompt) · **TPOT** (decode, bandwidth-bound) · **throughput** (cost) · **goodput** (requests meeting the latency target) · utilisation
+- Total latency ≈ TTFT + TPOT × output tokens (0.5 s + 20 ms × 400 = 8.5 s): output length usually dominates
+- **Model level** (re-run evals): quantisation, distillation, pruning, **speculative decoding** (draft proposes, big model verifies, same distribution), attention and KV-cache optimisations
+- **Service level**: static, dynamic and **continuous batching**; prefill/decode disaggregation; prompt caching; replica, tensor and pipeline parallelism; batch APIs at about half price
+✎ {"t":"table","rows":[["Symptom","First lever"],["Slow first token","prompt caching, shorter context"],["Slow streaming","smaller or quantised model, speculative decoding"],["Long answers","cap output, concise format"],["High steady cost","router, distillation, batch API"],["Won't fit on GPU","quantisation, tensor parallelism"],["Peak-hour spikes","replicas, autoscaling, rate limits"]],"cap":"Match the lever to the symptom."}
+> "I'd ship a single call with evals first and climb the architecture ladder only as metrics demand. I trust a judge only once it's pinned and calibrated, act on differences bigger than the noise, and split latency into first-token and per-token time before touching infrastructure."
 `],
 ["play", "Interview playbook (Frameworks)", `
 ## 1. Spot the format from the first sentence

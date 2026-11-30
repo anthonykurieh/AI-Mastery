@@ -397,7 +397,7 @@ a:focus-visible,button:focus-visible,.opt:focus-visible,.modcard:focus-visible,.
       <div class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg></div>
       <div><b>Agentic Architecture</b><span>Patterns Studio</span></div>
     </div>
-    <div class="courseswitch" aria-label="Switch course"><a class="cs-opt" href="index.html">🧭 Consulting</a><span class="cs-opt active" aria-current="page">🕸️ Agentic</span><a class="cs-opt" href="handbook.html">📘 Handbook</a></div>
+    <div class="courseswitch" aria-label="Switch course"><a class="cs-opt" href="index.html">🧭 Consulting</a><span class="cs-opt active" aria-current="page">🕸️ Agentic</span><a class="cs-opt" href="handbook.html">📘 Handbook</a><a class="cs-opt" href="ml-foundations.html">🧠 ML</a></div>
     <div class="railprog">
       <div style="display:flex;justify-content:space-between;align-items:baseline">
         <span class="eyebrow">Overall</span>
@@ -436,23 +436,23 @@ var DRILLS={
     fields:[
       {id:"calls",label:"LLM calls / task",def:12},
       {id:"in",label:"avg input tok / call",def:3500},
-      {id:"out",label:"avg output tok / call",def:400},
+      {id:"otok",label:"avg output tok / call",def:400},
       {id:"tasks",label:"tasks / month",def:50000},
       {id:"irate",label:"input $/Mtok",def:3},
       {id:"orate",label:"output $/Mtok",def:15}
     ],
     compute:function(k){
-      var perCall=(val(k,"in")*val(k,"irate")+val(k,"out")*val(k,"orate"))/1e6;
+      var perCall=(val(k,"in")*val(k,"irate")+val(k,"otok")*val(k,"orate"))/1e6;
       var perTask=perCall*val(k,"calls");
       var monthly=perTask*val(k,"tasks");
       document.getElementById(k+"_out").innerHTML=
-        "cost / call   = ("+val(k,"in")+"×$"+val(k,"irate")+" + "+val(k,"out")+"×$"+val(k,"orate")+")/1e6 = <b>$"+perCall.toFixed(4)+"</b>\n"+
+        "cost / call   = ("+val(k,"in")+"×$"+val(k,"irate")+" + "+val(k,"otok")+"×$"+val(k,"orate")+")/1e6 = <b>$"+perCall.toFixed(4)+"</b>\n"+
         "cost / task   = $"+perCall.toFixed(4)+" × "+val(k,"calls")+" calls = <b>$"+perTask.toFixed(3)+"</b>\n"+
         "cost / month  = $"+perTask.toFixed(3)+" × "+val(k,"tasks").toLocaleString()+" = <b>$"+Math.round(monthly).toLocaleString()+"</b>\n"+
         "a single-agent version (1 call) would cost ≈ $"+Math.round(monthly/val(k,"calls")).toLocaleString()+"/mo — the fan-out is a "+val(k,"calls")+"× multiplier.";
     },
     guess:{label:"Your monthly $ estimate"},
-    answer:function(k){return (val(k,"in")*val(k,"irate")+val(k,"out")*val(k,"orate"))/1e6*val(k,"calls")*val(k,"tasks");},
+    answer:function(k){return (val(k,"in")*val(k,"irate")+val(k,"otok")*val(k,"orate"))/1e6*val(k,"calls")*val(k,"tasks");},
     fmt:function(x){return "$"+Math.round(x).toLocaleString();},
     tip:"Chapter 11 lesson: every extra agent, reflection loop, and re-sent context is billable. Control it with routing (cheap model for easy sub-tasks), context trimming, caching the stable prefix, and capping reflection iterations — before you cut agents."
   },
@@ -2061,5 +2061,6 @@ initTheme();renderChrome();route();
 <script src="concepts-agentic.js"></script>
 <script src="notes-agentic.js"></script>
 <script src="notes.js"></script>
+<script src="interview-decks.js"></script>
 <script src="flashdecks.js"></script>
 <script src="mobile.js"></script>

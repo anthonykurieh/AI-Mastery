@@ -3,7 +3,7 @@ Run from repo root: python3 scripts/build-notes-pdfs.py"""
 import os, re, pathlib
 from playwright.sync_api import sync_playwright
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-COURSES = {"consulting": "index.html", "agentic": "agentic-patterns.html", "handbook": "handbook.html"}
+COURSES = {"consulting": "index.html", "agentic": "agentic-patterns.html", "handbook": "handbook.html", "ml": "ml-foundations.html"}
 
 def ids_for(page):
     return page.evaluate("(window.NOTES||[]).map(function(n){return n[0]})")

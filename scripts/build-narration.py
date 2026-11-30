@@ -17,7 +17,7 @@ from kokoro_onnx import Kokoro
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-COURSES = {"consulting": "index.html", "agentic": "agentic-patterns.html", "handbook": "handbook.html"}
+COURSES = {"consulting": "index.html", "agentic": "agentic-patterns.html", "handbook": "handbook.html", "ml": "ml-foundations.html"}
 SUBS = {"—": ", ", "→": " to ", "×": " times ", "≈": "about ", "&": " and "}
 
 ap = argparse.ArgumentParser(); ap.add_argument("--models", default="."); a = ap.parse_args()

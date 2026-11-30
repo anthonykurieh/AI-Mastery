@@ -1,8 +1,9 @@
 /* ============ FLASHCARD DECKS ============
-   Shared by all three courses. Replaces the single-deck flashcard view with sections:
+   Shared by all four courses. Replaces the single-deck flashcard view with sections:
    - Review due (everything you've studied that is due today)
    - Concepts by module (one card per term, from concepts-*.js)
    - Frameworks (Consulting only, built from window.FRAMEWORKS)
+   - Interview question bank (interview-decks.js, filtered by the course's data-course)
    - Quick one-liners (the original CARDS deck, unchanged)
    Routes: #cards (deck picker), #cards/due, #cards/<deckId>
    Cards only count as "due" once you've studied them, so new decks don't flood the badge. */
@@ -44,6 +45,15 @@
       })
     });
   }
+  /* interview question bank (interview-decks.js): real interview questions with model answers, shown in the courses each deck lists */
+  var course = document.documentElement.getAttribute('data-course') || '';
+  (window.INTERVIEW_DECKS || []).forEach(function (d, di) {
+    if (d.courses && d.courses.indexOf(course) < 0) return;
+    DECKS.push({
+      id: d.id, group: 'interview', title: d.title, num: 'Q' + (di + 1),
+      cards: d.cards.map(function (c, i) { return { id: 'iv-' + d.id + '-' + (i + 1), k: 'Interview · ' + d.title, q: c[0], a: c[1], concept: true }; })
+    });
+  });
   var core = (typeof CARDS !== 'undefined' ? CARDS : window.CARDS) || [];
   DECKS.push({ id: 'oneliners', group: 'oneliners', title: 'Quick one-liners', num: '★', cards: core });
 
@@ -123,6 +133,7 @@
       '<label class="dk-opts"><input type="checkbox" id="dkRev"' + (rev ? ' checked' : '') + '> Show the definition first, guess the term</label>' +
       section('concepts', 'Concepts by module', 'One card per concept, written from that module\'s lessons.') +
       section('frameworks', 'Frameworks', 'Every framework and interview format from the Frameworks section.') +
+      section('interview', 'Interview question bank', 'Questions interviewers actually ask, with a model answer to say out loud. Answer before you flip.') +
       section('oneliners', 'Quick one-liners', 'The original deck: numbers and one-liners to know cold.') +
       '<div class="dk-reset"><button id="dkReset" type="button">Reset flashcard progress</button><span>Clears known, due and seen status for every card in this course. Lessons, XP and notes stay.</span></div>' +
       '</div>';

@@ -397,7 +397,7 @@ a:focus-visible,button:focus-visible,.opt:focus-visible,.modcard:focus-visible,.
       <div class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg></div>
       <div><b>Consulting Handbook</b><span>Interactive Studio</span></div>
     </div>
-    <div class="courseswitch" aria-label="Switch course"><a class="cs-opt" href="index.html">🧭 Consulting</a><a class="cs-opt" href="agentic-patterns.html">🕸️ Agentic</a><span class="cs-opt active" aria-current="page">📘 Handbook</span></div>
+    <div class="courseswitch" aria-label="Switch course"><a class="cs-opt" href="index.html">🧭 Consulting</a><a class="cs-opt" href="agentic-patterns.html">🕸️ Agentic</a><span class="cs-opt active" aria-current="page">📘 Handbook</span><a class="cs-opt" href="ml-foundations.html">🧠 ML</a></div>
     <div class="railprog">
       <div style="display:flex;justify-content:space-between;align-items:baseline">
         <span class="eyebrow">Overall</span>
@@ -460,19 +460,19 @@ var DRILLS={
     fields:[
       {id:"cached",label:"cached prefix tok",def:10000},
       {id:"fresh",label:"fresh input tok",def:2000},
-      {id:"out",label:"output tok",def:500},
+      {id:"otok",label:"output tok",def:500},
       {id:"crate",label:"cached $/Mtok",def:0.30},
       {id:"irate",label:"input $/Mtok",def:3},
       {id:"orate",label:"output $/Mtok",def:15}
     ],
     compute:function(k){
-      var cc=val(k,"cached")*val(k,"crate")/1e6, ic=val(k,"fresh")*val(k,"irate")/1e6, oc=val(k,"out")*val(k,"orate")/1e6;
+      var cc=val(k,"cached")*val(k,"crate")/1e6, ic=val(k,"fresh")*val(k,"irate")/1e6, oc=val(k,"otok")*val(k,"orate")/1e6;
       var tot=cc+ic+oc; var pc=function(x){return tot?Math.round(x/tot*100):0;};
-      var totTok=val(k,"cached")+val(k,"fresh")+val(k,"out");
+      var totTok=val(k,"cached")+val(k,"fresh")+val(k,"otok");
       var seg=function(w,c){return w>0?'<div style="width:'+w+'%;background:'+c+'"></div>':'';};
       var txt="cached prefix  $"+cc.toFixed(4)+"   "+pc(cc)+"% of bill\n"+
         "fresh input    $"+ic.toFixed(4)+"   "+pc(ic)+"%\n"+
-        "output         $"+oc.toFixed(4)+"   <b>"+pc(oc)+"%</b>  ← "+Math.round(val(k,"out")/totTok*100)+"% of the tokens\n"+
+        "output         $"+oc.toFixed(4)+"   <b>"+pc(oc)+"%</b>  ← "+Math.round(val(k,"otok")/totTok*100)+"% of the tokens\n"+
         "─────────────────────────\n"+
         "total          <b>$"+tot.toFixed(4)+"</b> / call\n"+
         "one output token ≈ "+(val(k,"orate")/val(k,"irate")).toFixed(0)+"× a fresh input token, "+(val(k,"orate")/val(k,"crate")).toFixed(0)+"× a cached one.";
@@ -481,7 +481,7 @@ var DRILLS={
       document.getElementById(k+"_out").innerHTML='<div style="white-space:pre-wrap">'+txt+'</div>'+bar;
     },
     guess:{label:"Output's % of bill"},
-    answer:function(k){var cc=val(k,"cached")*val(k,"crate"),ic=val(k,"fresh")*val(k,"irate"),oc=val(k,"out")*val(k,"orate");return oc/(cc+ic+oc)*100;},
+    answer:function(k){var cc=val(k,"cached")*val(k,"crate"),ic=val(k,"fresh")*val(k,"irate"),oc=val(k,"otok")*val(k,"orate");return oc/(cc+ic+oc)*100;},
     fmt:function(x){return Math.round(x)+"%";},
     tip:"The first law of LLM cost optimization: generate fewer output tokens — tight instructions, structured outputs, max-token caps — before touching anything else."
   },
@@ -535,6 +535,39 @@ var DRILLS={
     answer:function(k){return val(k,"pop")*val(k,"pct")/100*val(k,"peryear")*val(k,"price")/1e6;},
     fmt:function(x){return "$"+x.toFixed(1)+"M";},
     tip:"Interview move: state every assumption out loud, segment where it matters, and always end with a per-capita sanity check. A defensible chain beats a precise-looking guess every time."
+  },
+  dcf:{
+    title:"DCF — from free cash flow to enterprise value",
+    desc:"Forecast free cash flow growing for a few years, add a Gordon-growth terminal value, and discount everything at WACC. Change WACC or terminal growth by one point and watch how much of the value moves.",
+    fields:[
+      {id:"fcf",label:"FCF in year 1 ($M)",def:100},
+      {id:"g",label:"growth during forecast (%)",def:5},
+      {id:"n",label:"forecast years",def:5},
+      {id:"wacc",label:"WACC (%)",def:9},
+      {id:"tg",label:"terminal growth (%)",def:2.5}
+    ],
+    calc:function(k){
+      var f=val(k,"fcf"),g=val(k,"g")/100,n=Math.min(Math.max(Math.round(val(k,"n")),1),50),w=val(k,"wacc")/100,tg=val(k,"tg")/100;
+      if(w<=tg||w<=-0.99)return null;
+      var pv=0,cf=f,last=f;
+      for(var t=1;t<=n;t++){cf=f*Math.pow(1+g,t-1);pv+=cf/Math.pow(1+w,t);last=cf;}
+      var tv=last*(1+tg)/(w-tg),pvtv=tv/Math.pow(1+w,n);
+      return {n:n,pv:pv,last:last,tv:tv,pvtv:pvtv,ev:pv+pvtv};
+    },
+    compute:function(k){
+      var r=DRILLS.dcf.calc(k),o=document.getElementById(k+"_out");
+      if(!r){o.innerHTML="WACC must be above terminal growth, or the terminal value is infinite.\nRaise WACC or lower terminal growth.";return;}
+      o.innerHTML=
+        "PV of "+r.n+" years of FCF           = <b>$"+r.pv.toFixed(0)+"M</b>\n"+
+        "final-year FCF                 = $"+r.last.toFixed(1)+"M\n"+
+        "terminal value (Gordon)        = $"+r.last.toFixed(1)+"M × (1 + "+val(k,"tg")+"%) ÷ ("+val(k,"wacc")+"% − "+val(k,"tg")+"%) = $"+r.tv.toFixed(0)+"M\n"+
+        "PV of terminal value           = <b>$"+r.pvtv.toFixed(0)+"M</b>  ("+(r.pvtv/r.ev*100).toFixed(0)+"% of EV)\n"+
+        "enterprise value               = <b>$"+r.ev.toFixed(0)+"M</b>";
+    },
+    guess:{label:"Your EV estimate ($M)"},
+    answer:function(k){var r=DRILLS.dcf.calc(k);return r?r.ev:0;},
+    fmt:function(x){return "$"+x.toFixed(0)+"M";},
+    tip:"Interview move: say what share of the value sits in the terminal value, then show what one point of WACC or terminal growth does to it. That's where the debate belongs."
   }
 };
 
@@ -811,6 +844,57 @@ Break-even volume = fixed costs ÷ contribution margin per unit</div>
 `,checks:[
 {q:"A factory's assembly step can handle 80 units an hour while every other step handles 120. Doubling packaging capacity will:",opts:["Double output to 160 units an hour","Raise output modestly, to about 100 an hour","Add no output, since assembly is the bottleneck","Raise output to 120 units an hour"],a:2,why:"Throughput equals the slowest step's capacity. Only improving assembly raises output."},
 {q:"In a RACI, how many people should be Accountable for one decision?",opts:["At least two, for backup","As many as are Responsible","Exactly one","One per team involved"],a:2,why:"Single accountability prevents decisions from falling between people."}
+]},
+{id:"l5",t:"Valuation: cost of capital, WACC & DCF",min:9,drill:"dcf",html:`
+<p class="lead">A discounted cash flow (DCF) values a business as the cash it will generate, discounted back to today at the return investors demand. You won't build the bank's model, but you need to read one, challenge its assumptions and explain what drives the answer.</p>
+<h3>Time value of money, in one line</h3>
+<div class="box num">Present value = cash flow ÷ (1 + r)ᵗ</div>
+<p>$100 received in three years, at a 10% discount rate, is worth $100 ÷ 1.1³ ≈ $75 today. The further away and the riskier the cash, the less it is worth now.</p>
+<h3>Step 1: free cash flow</h3>
+<p>Value the cash available to <strong>all</strong> investors, debt and equity, before any financing (unlevered free cash flow):</p>
+<div class="box num">FCF = EBIT × (1 − tax rate) + depreciation &amp; amortization − capex − increase in working capital</div>
+<p>Forecast it for 5 to 10 years, driven by revenue growth, margins and reinvestment. Each line should tie to something you can defend: market growth, share, pricing, cost programs.</p>
+<h3>Step 2: the discount rate (WACC)</h3>
+<p>The weighted average cost of capital blends what equity and debt holders each require, weighted by market values:</p>
+<div class="box num">WACC = E/V × cost of equity + D/V × cost of debt × (1 − tax rate)
+Cost of equity (CAPM) = risk-free rate + beta × equity risk premium</div>
+<p>Example: risk-free 4%, beta 1.2, equity risk premium 5% gives a 10% cost of equity. Debt costs 6% before tax, 4.5% after a 25% tax rate. With 70% equity and 30% debt, WACC = 0.7 × 10% + 0.3 × 4.5% ≈ <strong>8.4%</strong>. Debt is cheaper because interest is tax-deductible and lenders are paid first.</p>
+<h3>Step 3: terminal value</h3>
+<p>The business doesn't stop after year 5, so you add a terminal value for everything after the forecast:</p>
+<ul>
+<li><strong>Gordon growth</strong>: TV = FCF in the year after the forecast ÷ (WACC − g), where g is a steady long-run growth rate, normally 2 to 3% and below long-run economic growth.</li>
+<li><strong>Exit multiple</strong>: TV = final-year EBITDA × a multiple taken from comparable companies or deals.</li>
+</ul>
+<p>Discount the terminal value back to today like any other cash flow. It is often 60 to 80% of the total, so check each method against the other: what growth does your exit multiple imply, and what multiple does your growth rate imply?</p>
+<h3>Step 4: from enterprise value to equity value</h3>
+<div class="box num">Equity value = enterprise value − debt + cash − preferred stock − minority interest</div>
+<p>Divide by diluted shares for a value per share. The DCF gives enterprise value because FCF and WACC cover all investors.</p>
+<h3>Step 5: show the sensitivity</h3>
+<p>A DCF is a range, not a number. Show a grid of WACC against terminal growth. For a business with $100M of free cash flow next year, valued as a simple growing perpetuity:</p>
+<div class="tblwrap"><table class="tbl"><tr><th>WACC \\ g</th><th>2.0%</th><th>2.5%</th><th>3.0%</th></tr>
+<tr><td>8%</td><td>$1,667M</td><td>$1,818M</td><td>$2,000M</td></tr>
+<tr><td>9%</td><td>$1,429M</td><td>$1,538M</td><td>$1,667M</td></tr>
+<tr><td>10%</td><td>$1,250M</td><td>$1,333M</td><td>$1,429M</td></tr></table></div>
+<p>Here one point of WACC moves the value by roughly 13 to 15%. That is why the discount rate deserves as much scrutiny as the forecast.</p>
+<h3>Common mistakes</h3>
+<ul>
+<li>Mixing levels: free cash flow to the firm goes with WACC; cash flow to equity goes with the cost of equity.</li>
+<li>Terminal growth at or above WACC (the formula breaks) or above the economy's long-run growth.</li>
+<li>Forgetting to discount the terminal value, or counting cash twice in the bridge.</li>
+<li>Book values instead of market values for the WACC weights.</li>
+<li>A hockey-stick forecast, where everything improves just after the forecast starts.</li>
+</ul>
+<h3>How consultants use it</h3>
+<ul>
+<li><strong>M&amp;A</strong>: value the target on its own, add the present value of synergies minus integration costs, and compare with the price. Paying away all the synergies leaves nothing for the buyer.</li>
+<li><strong>Investment cases</strong>: NPV of a new plant, market entry or transformation, discounted at a rate that reflects the project's risk.</li>
+<li><strong>Triangulation</strong>: set the DCF beside trading comparables and precedent deals on one 'football field' chart.</li>
+</ul>
+<div class="box key"><div class="bx-h">What to say</div>‘The DCF says $1.5 to $1.8 billion. It's most sensitive to the terminal growth and the margin in year 5, so that's where we should test management's plan.'</div>
+`,checks:[
+{q:"Equity is 60% of value at an 11% cost; debt is 40% at 5% before tax; the tax rate is 25%. WACC is about:",opts:["8.6%","8.1%","7.6%","9.2%"],a:1,why:"0.6 × 11% = 6.6%, plus 0.4 × 5% × (1 − 0.25) = 1.5%, gives 8.1%. Forgetting the tax shield gives 8.6%."},
+{q:"Next year's free cash flow is $50M, WACC is 9% and long-run growth is 4%. The Gordon growth value is:",opts:["$556M","$1,250M","$385M","$1,000M"],a:3,why:"$50M ÷ (9% − 4%) = $50M ÷ 0.05 = $1,000M."},
+{q:"Why does a DCF of the whole firm discount free cash flow at WACC rather than the cost of equity?",opts:["WACC is always lower, so the valuation looks better","The cash flow belongs to both debt and equity holders","The cost of equity can only be used for private firms","Tax rules require WACC in every published valuation"],a:1,why:"Unlevered free cash flow is available to all capital providers, so it is discounted at their blended required return. Cash flow to equity alone goes with the cost of equity."}
 ]}
 ],
 exam:[
@@ -819,7 +903,9 @@ exam:[
 {q:"A positive NPV means:",opts:["The project's internal rate of return is exactly zero","The project pays back its investment within the first year","The project carries no meaningful financial or delivery risk","Value is created after discounting at the cost of capital"],a:3,why:"Discounted future cash flows exceed the investment."},
 {q:"A healthy rule of thumb for LTV:CAC is:",opts:["At least 3:1","About 1:3","About 1:1","At least 10:1"],a:0,why:"Below about 3:1, acquisition spend struggles to earn back its cost with margin to spare."},
 {q:"System throughput is set by:",opts:["The first step","The slowest step","The fastest step","The average step"],a:1,why:"Improving a non-bottleneck step adds no output."},
-{q:"Surveys are best used to:",opts:["Discover reasons you don't yet know","Find expert contacts","Size things you already understand","Replace customer interviews"],a:2,why:"Interviews discover; surveys measure."}
+{q:"Surveys are best used to:",opts:["Discover reasons you don't yet know","Find expert contacts","Size things you already understand","Replace customer interviews"],a:2,why:"Interviews discover; surveys measure."},
+{q:"A DCF gives an enterprise value of $900M. The company has $300M of debt and $100M of cash. Equity value is:",opts:["$500M","$700M","$1,100M","$600M"],a:1,why:"Equity value = enterprise value − debt + cash = $900M − $300M + $100M = $700M."},
+{q:"In a DCF, the terminal growth rate should normally:",opts:["Match the growth rate in the forecast years","Stay below long-run nominal economic growth","Exceed the WACC to capture future upside","Equal the company's best historic growth"],a:1,why:"No company can outgrow the economy forever, and growth at or above WACC breaks the Gordon formula. 2 to 3% is typical."}
 ]
 });
 
@@ -1849,5 +1935,6 @@ initTheme();renderChrome();route();
 <script src="concepts-handbook.js"></script>
 <script src="notes-handbook.js"></script>
 <script src="notes.js"></script>
+<script src="interview-decks.js"></script>
 <script src="flashdecks.js"></script>
 <script src="mobile.js"></script>

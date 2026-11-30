@@ -415,7 +415,7 @@ a:focus-visible,button:focus-visible,.opt:focus-visible,.modcard:focus-visible,.
       <div class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg></div>
       <div><b>AI Consultant Track</b><span>Interactive Studio</span></div>
     </div>
-    <div class="courseswitch" aria-label="Switch course"><span class="cs-opt active" aria-current="page">🧭 Consulting</span><a class="cs-opt" href="agentic-patterns.html">🕸️ Agentic</a><a class="cs-opt" href="handbook.html">📘 Handbook</a></div>
+    <div class="courseswitch" aria-label="Switch course"><span class="cs-opt active" aria-current="page">🧭 Consulting</span><a class="cs-opt" href="agentic-patterns.html">🕸️ Agentic</a><a class="cs-opt" href="handbook.html">📘 Handbook</a><a class="cs-opt" href="ml-foundations.html">🧠 ML</a></div>
     <div class="railprog">
       <div style="display:flex;justify-content:space-between;align-items:baseline">
         <span class="eyebrow">Overall</span>
@@ -478,19 +478,19 @@ var DRILLS={
     fields:[
       {id:"cached",label:"cached prefix tok",def:10000},
       {id:"fresh",label:"fresh input tok",def:2000},
-      {id:"out",label:"output tok",def:500},
+      {id:"otok",label:"output tok",def:500},
       {id:"crate",label:"cached $/Mtok",def:0.30},
       {id:"irate",label:"input $/Mtok",def:3},
       {id:"orate",label:"output $/Mtok",def:15}
     ],
     compute:function(k){
-      var cc=val(k,"cached")*val(k,"crate")/1e6, ic=val(k,"fresh")*val(k,"irate")/1e6, oc=val(k,"out")*val(k,"orate")/1e6;
+      var cc=val(k,"cached")*val(k,"crate")/1e6, ic=val(k,"fresh")*val(k,"irate")/1e6, oc=val(k,"otok")*val(k,"orate")/1e6;
       var tot=cc+ic+oc; var pc=function(x){return tot?Math.round(x/tot*100):0;};
-      var totTok=val(k,"cached")+val(k,"fresh")+val(k,"out");
+      var totTok=val(k,"cached")+val(k,"fresh")+val(k,"otok");
       var seg=function(w,c){return w>0?'<div style="width:'+w+'%;background:'+c+'"></div>':'';};
       var txt="cached prefix  $"+cc.toFixed(4)+"   "+pc(cc)+"% of bill\n"+
         "fresh input    $"+ic.toFixed(4)+"   "+pc(ic)+"%\n"+
-        "output         $"+oc.toFixed(4)+"   <b>"+pc(oc)+"%</b>  ← "+Math.round(val(k,"out")/totTok*100)+"% of the tokens\n"+
+        "output         $"+oc.toFixed(4)+"   <b>"+pc(oc)+"%</b>  ← "+Math.round(val(k,"otok")/totTok*100)+"% of the tokens\n"+
         "─────────────────────────\n"+
         "total          <b>$"+tot.toFixed(4)+"</b> / call\n"+
         "one output token ≈ "+(val(k,"orate")/val(k,"irate")).toFixed(0)+"× a fresh input token, "+(val(k,"orate")/val(k,"crate")).toFixed(0)+"× a cached one.";
@@ -499,7 +499,7 @@ var DRILLS={
       document.getElementById(k+"_out").innerHTML='<div style="white-space:pre-wrap">'+txt+'</div>'+bar;
     },
     guess:{label:"Output's % of bill"},
-    answer:function(k){var cc=val(k,"cached")*val(k,"crate"),ic=val(k,"fresh")*val(k,"irate"),oc=val(k,"out")*val(k,"orate");return oc/(cc+ic+oc)*100;},
+    answer:function(k){var cc=val(k,"cached")*val(k,"crate"),ic=val(k,"fresh")*val(k,"irate"),oc=val(k,"otok")*val(k,"orate");return oc/(cc+ic+oc)*100;},
     fmt:function(x){return Math.round(x)+"%";},
     tip:"The first law of LLM cost optimization: generate fewer output tokens — tight instructions, structured outputs, max-token caps — before touching anything else."
   },
@@ -2314,6 +2314,7 @@ window.FW_DRILL=[
 </script>
 
 <script src="extras-consulting.js"></script>
+<script src="extras-consulting-2.js"></script>
 <script>
 /* =================== STATE / STORAGE =================== */
 const KEY="aict_v1";
@@ -2926,5 +2927,6 @@ initTheme();renderChrome();route();
 <script src="concepts-consulting.js"></script>
 <script src="notes-consulting.js"></script>
 <script src="notes.js"></script>
+<script src="interview-decks.js"></script>
 <script src="flashdecks.js"></script>
 <script src="mobile.js"></script>

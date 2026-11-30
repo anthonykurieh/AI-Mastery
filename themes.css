@@ -129,3 +129,50 @@ html[data-course="handbook"] .h-hero{font-size:clamp(30px,4.4vw,44px);font-style
 html[data-course="handbook"] .brand b{font-size:16.5px;font-weight:600;font-style:italic}
 html[data-course="handbook"] .eyebrow{color:var(--acc)}
 html[data-course="handbook"] .prose{font-size:16.5px}
+
+/* =========================================================
+   ML FOUNDATIONS: lab notebook. Teal ink on graph paper, Plex type.
+   ========================================================= */
+html[data-course="ml"]{
+  --display:"IBM Plex Sans",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --bg:#f2f5f3;--surf:#ffffff;--surf2:#e7eeea;
+  --line:#d2ddd7;--line2:#bfcdc5;
+  --tx:#13201b;--tx2:#3b4b44;--tx3:#55655f;
+  --acc:#0b6b5c;--acc2:#08574b;--accdim:#9fd0c4;--accwash:#ddf0ea;
+  --gold:#8a5a00;--goldwash:#f7ead2;
+  --shadow:0 1px 0 rgba(19,32,27,.05),0 6px 18px -10px rgba(19,32,27,.18);
+  --shadow2:0 1px 0 rgba(19,32,27,.05),0 16px 38px -18px rgba(19,32,27,.26);
+  --r:8px;--r2:6px;--r3:4px;--onfill:#fff;
+  --grid:rgba(11,107,92,.07);
+}
+@media (prefers-color-scheme:dark){html[data-course="ml"]:not([data-theme="light"]){
+  --bg:#0a1311;--surf:#0f1a17;--surf2:#15231f;
+  --line:#21342e;--line2:#2c443c;
+  --tx:#e6f0ec;--tx2:#a6bab2;--tx3:#899e96;
+  --acc:#4fd1b5;--acc2:#7adcc6;--accdim:#1d4a40;--accwash:#12302a;
+  --gold:#e9b35a;--goldwash:#2a2010;--onfill:#0a1311;
+  --shadow:0 0 0 1px rgba(79,209,181,.04),0 10px 30px -14px rgba(0,0,0,.7);
+  --shadow2:0 0 0 1px rgba(79,209,181,.06),0 22px 50px -22px rgba(0,0,0,.8);
+  --grid:rgba(79,209,181,.05);
+}}
+html[data-course="ml"][data-theme="dark"]{
+  --bg:#0a1311;--surf:#0f1a17;--surf2:#15231f;
+  --line:#21342e;--line2:#2c443c;
+  --tx:#e6f0ec;--tx2:#a6bab2;--tx3:#899e96;
+  --acc:#4fd1b5;--acc2:#7adcc6;--accdim:#1d4a40;--accwash:#12302a;
+  --gold:#e9b35a;--goldwash:#2a2010;--onfill:#0a1311;
+  --shadow:0 0 0 1px rgba(79,209,181,.04),0 10px 30px -14px rgba(0,0,0,.7);
+  --shadow2:0 0 0 1px rgba(79,209,181,.06),0 22px 50px -22px rgba(0,0,0,.8);
+  --grid:rgba(79,209,181,.05);
+}
+html[data-course="ml"] body:not(.nprint){background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;background-attachment:fixed}
+html[data-course="ml"] h1,html[data-course="ml"] h2,html[data-course="ml"] h3,
+html[data-course="ml"] .h-hero{font-weight:600;letter-spacing:-.018em}
+html[data-course="ml"] .eyebrow{color:var(--acc)}
+html[data-course="ml"] .brand b{font-weight:600}
+html[data-course="ml"] .cs-opt.active{box-shadow:inset 0 -2px 0 var(--acc)}
+html[data-course="ml"] .box.num{font-family:var(--mono)}
+
+/* ---------- four-course switcher: two rows of two ---------- */
+html[data-course] .courseswitch{display:grid;grid-template-columns:1fr 1fr;gap:4px}
