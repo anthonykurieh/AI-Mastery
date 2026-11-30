@@ -1,0 +1,11 @@
+// Cloudflare Workers static-assets config: serves this repo as a static site (no build step).
+// The Worker name must match the one in the Cloudflare dashboard.
+{
+  "name": "ai-mastery",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "none"
+  }
+}

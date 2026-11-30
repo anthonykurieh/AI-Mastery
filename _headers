@@ -1,4 +1,4 @@
-# Cloudflare Pages headers (replaces vercel.json).
+# Cloudflare headers (replaces vercel.json).
 # Pages and code always revalidate, so a new deploy shows up immediately.
 /*
   Cache-Control: no-cache

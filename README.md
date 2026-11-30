@@ -51,15 +51,15 @@ All four run fully offline and make zero external network calls.
 
 ## Deploy it
 
-Hosted on **Cloudflare Pages**. The files are self-contained, so there is no build step.
+Hosted on **Cloudflare Workers** as a static-assets Worker. The files are self-contained, so there is no build step.
 
-1. In the Cloudflare dashboard, go to Workers & Pages, create a Pages project, and connect this GitHub repo.
-2. Set the production branch to `main`, the framework preset to **None**, leave the build command empty, and set the build output directory to `/`.
-3. Deploy. Every push to `main` redeploys, and pull requests get their own preview URL.
+1. In the Cloudflare dashboard, go to Workers & Pages, click **Create**, then **Import a repository**, and pick this GitHub repo.
+2. Name the Worker `ai-mastery` (it must match `name` in `wrangler.jsonc`). Leave the build command empty, keep the deploy command `npx wrangler deploy`, and leave the root directory as `/`.
+3. Deploy. Every push to `main` redeploys.
 
-Pages serves `index.html` at `/` and drops the `.html` extension from the other courses (`/agentic-patterns`, `/handbook`, `/ml-foundations`); the in-app course toggle's `.html` links redirect there automatically. Caching rules live in `_headers`: pages and scripts always revalidate so a deploy shows up immediately, while `audio/` and `pdf/` are cached for a day.
+`wrangler.jsonc` publishes the repo root as static assets, and `.assetsignore` keeps repo-only files (scripts, README, config) off the site. Cloudflare serves `index.html` at `/` and drops the `.html` extension from the other courses (`/agentic-patterns`, `/handbook`, `/ml-foundations`); the in-app course toggle's `.html` links redirect there automatically. Caching rules live in `_headers`: pages and scripts always revalidate so a deploy shows up immediately, while `audio/` and `pdf/` are cached for a day.
 
-Deploy through the Git connection rather than uploading this folder by hand (`wrangler pages deploy`): the local folder holds the source book PDFs, which are git-ignored and must never be published.
+Deploy from the Git connection rather than running `wrangler deploy` in your own copy of this folder: the local folder holds the source book PDFs, which are git-ignored and must never be published.
 
 Any other static host also works (GitHub Pages, Netlify).
 
